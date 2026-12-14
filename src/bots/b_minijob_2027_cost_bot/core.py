@@ -15,7 +15,8 @@ def minijob(i):
         out = {k: 0.0 for k in keys}
         out.update({"limit": float(limit), "status": "over_limit"})
         return out
-    kv = q2(w * 13 / 100) if i["health_insurance"] == "gkv" else D(0)
+    kv_rate = D("17.5") if str(i["year"]) == "2027" else D(13)  # commercial Minijob KV flat rate: 13 % until 2026, 17.5 % from 2027-01-01 (Minijob-Zentrale, 25.11.2026)
+    kv = q2(w * kv_rate / 100) if i["health_insurance"] == "gkv" else D(0)
     rv = q2(w * 15 / 100); tax = q2(w * 2 / 100)
     u1 = q2(w * D("0.8") / 100) if i["u1_applies"] == "yes" else D(0)
     u2 = q2(w * D("0.22") / 100); ins = q2(w * D("0.15") / 100)
@@ -25,7 +26,7 @@ def minijob(i):
             "u2": float(u2), "insolvency": float(ins), "employer_total": float(emp), "employee_rv": float(erv), "total_cost": float(w + emp)}
 
 INPUT_SPEC = {"year": {"kind": "choice", "choices": ["2026", "2027"]}, "monthly_wage": {"kind": "number", "min": 0.0}, "health_insurance": {"kind": "choice", "choices": ["gkv", "pkv"]}, "rv_exempt": {"kind": "choice", "choices": ["yes", "no"]}, "u1_applies": {"kind": "choice", "choices": ["yes", "no"]}}
-NOTE = "Gewerblicher Minijob. Umlagesätze U1/U2/Insolvenzgeld Stand 2026 (Minijob-Zentrale), für 2027 bitte prüfen; Unfallversicherung kommt hinzu. Gelegentliches unvorhersehbares Überschreiten: § 8 Abs. 1b SGB IV. Pauschsteuer 2 % ist optional. Keine Steuer- oder Rechtsberatung."
+NOTE = "Gewerblicher Minijob. Krankenversicherungs-Pauschale: 13 % bis 2026, 17,5 % ab 01.01.2027 (Minijob-Zentrale, 25.11.2026). Umlagesätze U1/U2/Insolvenzgeld Stand 2026 (Minijob-Zentrale), für 2027 bitte prüfen; Unfallversicherung kommt hinzu. Gelegentliches unvorhersehbares Überschreiten: § 8 Abs. 1b SGB IV. Pauschsteuer 2 % ist optional. Keine Steuer- oder Rechtsberatung."
 
 
 def _num(v):
